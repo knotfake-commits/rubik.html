@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧩 Trình Mô Phỏng Giải Rubik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .rubik-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .face-row {
+            display: flex;
+        }
+
+        .face {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 8px;
+            background: #2d3748;
+            border-radius: 8px;
+            margin: 4px;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            border: 2px solid #1a202c;
+        }
+
+        .white { background: #ffffff; }
+        .yellow { background: #fcd34d; }
+        .red { background: #e53e3e; }
+        .orange { background: #ed8936; }
+        .blue { background: #3182ce; }
+        .green { background: #38a169; }
+
+        .empty {
+            background: transparent;
+            border: none;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 10px 16px;
+            margin: 5px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        button.danger { background: #e53e3e; }
+        button.danger:hover { background: #c53030; }
+        button.success { background: #38a169; }
+        button.success:hover { background: #2f855a; }
+
+        .guide {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .guide h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .guide p {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            background: #f0fff4;
+            border-radius: 8px;
+            color: #22543d;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 Trình Mô Phỏng Giải Rubik 3×3</h1>
+        <p class="subtitle">Nhấn các nút để xoay và xem hướng dẫn giải từng bước</p>
+
+        <div class="status" id="status">✅ Khối Rubik đã sẵn sàng!</div>
+
+        <!-- Hiển thị các mặt Rubik theo bố cục chuẩn -->
+        <div class="rubik-container">
+            <div class="face-row">
+                <div class="face" id="face-up">
+                    <div class="cell white"></div><div class="cell white"></div><div class="cell white"></div>
+                    <div class="cell white"></div><div class="cell white"></div><div class="cell white"></div>
+                    <div class="cell white"></div><div class="cell white"></div><div class="cell white"></div>
+                </div>
+            </div>
+            <div class="face-row">
+                <div class="face" id="face-left">
+                    <div class="cell orange"></div><div class="cell orange"></div><div class="cell orange"></div>
+                    <div class="cell orange"></div><div class="cell orange"></div><div class="cell orange"></div>
+                    <div class="cell orange"></div><div class="cell orange"></div><div class="cell orange"></div>
+                </div>
+                <div class="face" id="face-front">
+                    <div class="cell green"></div><div class="cell green"></div><div class="cell green"></div>
+                    <div class="cell green"></div><div class="cell green"></div><div class="cell green"></div>
+                    <div class="cell green"></div><div class="cell green"></div><div class="cell green"></div>
+                </div>
+                <div class="face" id="face-right">
+                    <div class="cell red"></div><div class="cell red"></div><div class="cell red"></div>
+                    <div class="cell red"></div><div class="cell red"></div><div class="cell red"></div>
+                    <div class="cell red"></div><div class="cell red"></div><div class="cell red"></div>
+                </div>
+                <div class="face" id="face-back">
+                    <div class="cell blue"></div><div class="cell blue"></div><div class="cell blue"></div>
+                    <div class="cell blue"></div><div class="cell blue"></div><div class="cell blue"></div>
+                    <div class="cell blue"></div><div class="cell blue"></div><div class="cell blue"></div>
+                </div>
+            </div>
+            <div class="face-row">
+                <div class="face" id="face-down">
+                    <div class="cell yellow"></div><div class="cell yellow"></div><div class="cell yellow"></div>
+                    <div class="cell yellow"></div><div class="cell yellow"></div><div class="cell yellow"></div>
+                    <div class="cell yellow"></div><div class="cell yellow"></div><div class="cell yellow"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút điều khiển -->
+        <div class="controls">
+            <h3 style="margin-bottom: 10px;">🔄 Xoay các mặt</h3>
+            <button onclick="rotateFace('U')">Trên (U)</button>
+            <button onclick="rotateFace('U\'')">Trên ngược (U')</button>
+            <button onclick="rotateFace('D')">Dưới (D)</button>
+            <button onclick="rotateFace('D\'')">Dưới ngược (D')</button>
+            <br>
+            <button onclick="rotateFace('F')">Trước (F)</button>
+            <button onclick="rotateFace('F\'')">Trước ngược (F')</button>
+            <button onclick="rotateFace('B')">Sau (B)</button>
+            <button onclick="rotateFace('B\'')">Sau ngược (B')</button>
+            <br>
+            <button onclick="rotateFace('L')">Trái (L)</button>
+            <button onclick="rotateFace('L\'')">Trái ngược (L')</button>
+            <button onclick="rotateFace('R')">Phải (R)</button>
+            <button onclick="rotateFace('R\'')">Phải ngược (R')</button>
+            <br><br>
+            <button class="success" onclick="scrambleCube()">🔀 Xáo trộn khối</button>
+            <button class="success" onclick="solveStep()">📖 Bước tiếp theo</button>
+            <button class="danger" onclick="resetCube()">🔁 Đặt lại</button>
+        </div>
+
+        <!-- Hướng dẫn giải từng bước -->
+        <div class="guide">
+            <h2>📖 Hướng Dẫn Giải Rubik (Dễ hiểu cho mọi lứa tuổi)</h2>
+            
+            <div class="step">
+                <strong>Bước 1:</strong> Làm hình chữ thập màu trắng ở mặt trên ✚<br>
+                <small>Đưa 4 cạnh màu trắng lên trên, tạo thành hình dấu "+"</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 2:</strong> Hoàn thành lớp trên — đặt đúng 4 góc màu trắng<br>
+                <small>Công thức đơn giản: Phải' Dưới' Phải Dưới — lặp cho đến khi vào đúng vị trí</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 3:</strong> Hoàn thành lớp giữa — đặt đúng các cạnh giữa<br>
+                <small>Công thức sang phải: Trên Phải Trên' Phải' Trên' Trước' Trên Trước</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 4:</strong> Làm hình chữ thập màu vàng ở mặt dưới ✚<br>
+                <small>Công thức: Trước Phải Trên Phải' Trên' Trước'</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 5:</strong> Sắp xếp đúng các cạnh hình chữ thập dưới<br>
+                <small>Công thức: Phải Trên Phải' Trên Phải Trên2 Phải'</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 6:</strong> Đưa các góc dưới về đúng vị trí<br>
+                <small>Công thức: Trên Phải Trên' Trái' Trên Phải' Trên' Trái</small>
+            </div>
+            
+            <div class="step">
+                <strong>Bước 7:</strong> Xoay đúng màu các góc dưới — Hoàn thành! 🎉<br>
+                <small>Công thức: Phải' Dưới' Phải Dưới — lặp cho đến khi đúng màu</small>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Màu chuẩn của Rubik
+        const COLORS = {
+            white: 'white',
+            yellow: 'yellow',
+            red: 'red',
+            orange: 'orange',
+            blue: 'blue',
+            green: 'green'
+        };
+
+        // Trạng thái khối Rubik
+        let cube = {};
+        let currentStep = 0;
+        const steps = [
+            "Bước 1: Làm hình chữ thập màu trắng ở mặt trên ✚",
+            "Bước 2: Hoàn thành các góc lớp trên",
+            "Bước 3: Hoàn thành lớp giữa",
+            "Bước 4: Làm hình chữ thập màu vàng ở mặt dưới ✚",
+            "Bước 5: Sắp xếp các cạnh dưới đúng vị trí",
+            "Bước 6: Đưa các góc dưới về đúng vị trí",
+            "Bước 7: Xoay đúng màu các góc dưới — Hoàn thành! 🎉"
+        ];
+
+        // Khởi tạo khối Rubik
+        function initCube() {
+            cube = {
+                U: Array(9).fill('white'),
+                D: Array(9).fill('yellow'),
+                F: Array(9).fill('green'),
+                B: Array(9).fill('blue'),
+                L: Array(9).fill('orange'),
+                R: Array(9).fill('red')
+            };
+            currentStep = 0;
+            renderCube();
+            updateStatus("✅ Khối Rubik đã sẵn sàng!");
+        }
+
+        // Cập nhật thông báo trạng thái
+        function updateStatus(text) {
+            document.getElementById('status').textContent = text;
+        }
+
+        // Vẽ lại khối Rubik ra màn hình
+        function renderCube() {
+            renderFace('face-up', cube.U);
+            renderFace('face-down', cube.D);
+            renderFace('face-front', cube.F);
+            renderFace('face-back', cube.B);
+            renderFace('face-left', cube.L);
+            renderFace('face-right', cube.R);
+        }
+
+        function renderFace(elementId, colors) {
+            const face = document.getElementById(elementId);
+            const cells = face.querySelectorAll('.cell');
+            cells.forEach((cell, index) => {
+                Object.values(COLORS).forEach(color => {
+                    cell.classList.remove(color);
+                });
+                cell.classList.add(colors[index]);
+            });
+        }
+
+        // Xoay một mặt theo chiều kim đồng hồ
+        function rotateClockwise(face) {
+            const f = cube[face];
+            cube[face] = [
+                f[6], f[3], f[0],
+                f[7], f[4], f[1],
+                f[8], f[5], f[2]
+            ];
+        }
+
+        // Xoay một mặt ngược chiều kim đồng hồ
+        function rotateCounterClockwise(face) {
+            const f = cube[face];
+            cube[face] = [
+                f[2], f[5], f[8],
+                f[1], f[4], f[7],
+                f[0], f[3], f[6]
+            ];
+        }
+
+        // Xử lý lệnh xoay
+        function rotateFace(move) {
+            const isInverse = move.endsWith("'");
+            const face = isInverse ? move.slice(0, -1) : move;
+            
+            if (isInverse) {
+                rotateCounterClockwise(face);
+                updateStatus(`🔄 Đã xoay mặt ${getFaceName(face)} ngược chiều kim đồng hồ`);
+            } else {
+                rotateClockwise(face);
+                updateStatus(`🔄 Đã xoay mặt ${getFaceName(face)} theo chiều kim đồng hồ`);
+            }
+            
+            renderCube();
+        }
+
+        function getFaceName(abbrev) {
+            const names = {
+                U: 'Trên', D: 'Dưới', F: 'Trước', B: 'Sau', L: 'Trái', R: 'Phải'
+            };
+            return names[abbrev] || abbrev;
+        }
+
+        // Xáo trộn khối
+        function scrambleCube() {
+            const moves = ['U', 'U\'', 'D', 'D\'', 'F', 'F\'', 'B', 'B\'', 'L', 'L\'', 'R', 'R\''];
+            for (let i = 0; i < 20; i++) {
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                const isInverse = randomMove.endsWith("'");
+                const face = isInverse ? randomMove.slice(0, -1) : randomMove;
+                if (isInverse) rotateCounterClockwise(face);
+                else rotateClockwise(face);
+            }
+            currentStep = 0;
+            renderCube();
+            updateStatus("🔀 Khối đã được xáo trộn! Bắt đầu giải từ Bước 1 nhé.");
+        }
+
+        // Hiển thị bước tiếp theo
+        function solveStep() {
+            if (currentStep < steps.length) {
+                updateStatus(`📖 ${steps[currentStep]}`);
+                currentStep++;
+            } else {
+                updateStatus("🎉 Chúc mừng! Bạn đã giải xong khối Rubik rồi!");
+            }
+        }
+
+        // Đặt lại khối về trạng thái ban đầu
+        function resetCube() {
+            initCube();
+            updateStatus("🔁 Đã đặt lại khối Rubik! Bắt đầu lại từ đầu nhé.");
+        }
+
+        // Khởi tạo khi trang tải xong
+        window.onload = initCube;
+    </script>
+</body>
+</html>
